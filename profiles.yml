@@ -1,0 +1,19 @@
+# profiles.yml — connection settings for dbt
+#
+# This file tells dbt how to connect to a warehouse. For this project,
+# the warehouse is a local DuckDB file (warehouse.duckdb) sitting in the
+# project root.
+#
+# Normally profiles.yml lives in ~/.dbt/profiles.yml. We keep ours inside
+# the repo so the project is fully self-contained — you can clone it and
+# run it without any global config.
+#
+# The Makefile sets DBT_PROFILES_DIR=. so dbt picks this file up.
+
+melbourne_pedestrian:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse.duckdb
+      threads: 4

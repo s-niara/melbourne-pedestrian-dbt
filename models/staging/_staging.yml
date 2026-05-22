@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_pedestrian_counts
+    description: >
+      Cleaned hourly pedestrian counts. One row per (sensor, hour).
+      Date_Time is parsed into a proper timestamp; column names are snake_case.
+    columns:
+      - name: count_id
+        description: Unique row identifier (passed through from source).
+        data_tests:
+          - unique
+          - not_null
+      - name: counted_at
+        description: Hour the count covers (timestamp).
+        data_tests:
+          - not_null
+      - name: sensor_id
+        description: Foreign key to stg_sensor_locations.sensor_id.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sensor_locations')
+              field: sensor_id
+      - name: pedestrian_count
+        description: Pedestrian count for this sensor-hour. Zero is valid; negative is not.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+
+  - name: stg_sensor_locations
+    description: >
+      Cleaned sensor master data. One row per device.
+      Status normalised to 'active' / 'removed' / 'unknown'.
+    columns:
+      - name: sensor_id
+        description: Primary key for the sensor.
+        data_tests:
+          - unique
+          - not_null
+      - name: sensor_status
+        description: Operational status of the sensor.
+        data_tests:
+          - accepted_values:
+              values: ['active', 'removed', 'unknown']
+      - name: installation_date
+        description: Date the sensor was installed.
+        data_tests:
+          - not_null

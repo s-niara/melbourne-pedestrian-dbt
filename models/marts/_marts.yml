@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: dim_sensors
+    description: >
+      Sensor dimension. One row per sensor device (active or removed).
+      Joins to fct_hourly_counts on sensor_id.
+    columns:
+      - name: sensor_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: sensor_status
+        description: Operational status (active, removed, or unknown).
+        data_tests:
+          - accepted_values:
+              values: ['active', 'removed', 'unknown']
+
+  - name: dim_dates
+    description: >
+      Date dimension. One row per calendar date present in the fact table.
+      Includes COVID-era categorisation specific to Melbourne lockdown
+      timelines.
+    columns:
+      - name: date_day
+        description: Primary key (calendar date).
+        data_tests:
+          - unique
+          - not_null
+      - name: is_weekend
+        description: True for Saturday/Sunday.
+      - name: covid_period
+        description: Categorisation of pandemic phase.
+
+  - name: fct_hourly_counts
+    description: >
+      Fact table. One row per (sensor, hour). Joins to dim_sensors via
+      sensor_id and to dim_dates via date_day.
+    columns:
+      - name: count_id
+        description: Surrogate primary key (passed through from source).
+        data_tests:
+          - unique
+          - not_null
+      - name: sensor_id
+        description: Foreign key to dim_sensors.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sensors')
+              field: sensor_id
+      - name: date_day
+        description: Foreign key to dim_dates.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_day
+      - name: hour_of_day
+        description: Hour 0-23.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 23
+              inclusive: true
+      - name: pedestrian_count
+        description: Pedestrian count for this sensor-hour. Zero is valid.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true

@@ -1,0 +1,58 @@
+name: 'melbourne_pedestrian'
+version: '1.0.0'
+config-version: 2
+
+profile: 'melbourne_pedestrian'
+
+model-paths: ["models"]
+analysis-paths: ["analysis"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  melbourne_pedestrian:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+      analytics:
+        +materialized: table
+        +schema: analytics
+
+seeds:
+  melbourne_pedestrian:
+    +schema: raw
+    raw_sensor_locations:
+      +column_types:
+        sensor_id: integer
+        sensor_description: varchar
+        sensor_name: varchar
+        installation_date: date
+        note: varchar
+        direction_1: varchar
+        direction_2: varchar
+        latitude: double
+        longitude: double
+        location: varchar
+        status: varchar
+    raw_pedestrian_counts:
+      +column_types:
+        ID: bigint
+        Date_Time: varchar
+        Year: integer
+        Month: varchar
+        Mdate: integer
+        Day: varchar
+        Time: integer
+        Sensor_ID: integer
+        Sensor_Name: varchar
+        Hourly_Counts: integer

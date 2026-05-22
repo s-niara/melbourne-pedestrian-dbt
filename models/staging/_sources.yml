@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw data loaded from City of Melbourne seeds. In production this would
+      point to an ingestion-managed schema; here it points to dbt-loaded seeds.
+    schema: main_raw
+    tables:
+      - name: raw_pedestrian_counts
+        description: >
+          Hourly pedestrian counts per sensor since 2009. One row per
+          (sensor, hour).
+        columns:
+          - name: ID
+            description: Unique row identifier from the source system.
+          - name: Date_Time
+            description: Hour the count is for (string format from source).
+          - name: Sensor_ID
+            description: Sensor identifier; joins to raw_sensor_locations.sensor_id.
+          - name: Hourly_Counts
+            description: Pedestrian count for this sensor-hour. Zero is valid.
+
+      - name: raw_sensor_locations
+        description: >
+          Sensor master data. One row per sensor device. Sensors may be
+          retired (status = 'R') or active (status = 'A').
+        columns:
+          - name: sensor_id
+            description: Primary key. Joins to raw_pedestrian_counts.Sensor_ID.
+          - name: status
+            description: A = active, R = removed/retired.
+          - name: installation_date
+            description: Date the sensor was installed.

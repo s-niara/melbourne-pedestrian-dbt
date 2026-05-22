@@ -1,0 +1,16 @@
+sensor_id,sensor_description,sensor_name,installation_date,note,direction_1,direction_2,latitude,longitude,location,status
+1,Bourke St Mall (North),Bourke Street Mall (North),2009-03-23,,East,West,-37.8136,144.9631,"(-37.8136, 144.9631)",A
+2,Bourke St Mall (South),Bourke Street Mall (South),2009-03-23,,East,West,-37.8137,144.9633,"(-37.8137, 144.9633)",A
+4,Town Hall (West),Town Hall (West),2009-03-23,,North,South,-37.8148,144.9667,"(-37.8148, 144.9667)",A
+9,Southern Cross Station,Southern Cross Station,2009-03-25,,East,West,-37.8183,144.9525,"(-37.8183, 144.9525)",A
+13,Flagstaff Station,Flagstaff Station,2013-01-15,,North,South,-37.8123,144.9554,"(-37.8123, 144.9554)",A
+15,State Library,State Library,2013-01-20,,North,South,-37.8101,144.9648,"(-37.8101, 144.9648)",A
+18,Collins Place (South),Collins Place (South),2013-04-04,,East,West,-37.8141,144.9712,"(-37.8141, 144.9712)",A
+24,Spencer/Collins (N),Spencer St-Collins St (North),2014-08-13,,East,West,-37.8189,144.9534,"(-37.8189, 144.9534)",A
+39,Alfred Place,Alfred Place,2017-12-04,,North,South,-37.8128,144.9712,"(-37.8128, 144.9712)",A
+40,Lonsdale/Spring (W),Lonsdale St-Spring St (West),2017-12-04,,East,West,-37.8108,144.9722,"(-37.8108, 144.9722)",A
+43,Melbourne Central,Melbourne Central,2009-03-25,,East,West,-37.8104,144.9636,"(-37.8104, 144.9636)",A
+57,Bourke St Bridge,Bourke St Bridge,2018-06-12,Removed Jun 2023 - construction,East,West,-37.8175,144.9519,"(-37.8175, 144.9519)",R
+66,Lygon St (East),Lygon St (East),2019-08-30,,North,South,-37.7995,144.9676,"(-37.7995, 144.9676)",A
+78,QV Market - Elizabeth St (W),QV Market - Elizabeth St (West),2020-11-10,,North,South,-37.8071,144.9572,"(-37.8071, 144.9572)",A
+88,Russell St,Russell St,2021-07-15,,East,West,-37.8128,144.9676,"(-37.8128, 144.9676)",A
