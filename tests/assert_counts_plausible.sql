@@ -8,7 +8,7 @@
 -- dbt expects this query to return ZERO rows on a healthy build.
 
 select
-    count_id,
+    row_uid,
     counted_at,
     sensor_id,
     pedestrian_count

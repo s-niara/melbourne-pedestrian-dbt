@@ -36,12 +36,20 @@ models:
   - name: fct_hourly_counts
     description: >
       Fact table. One row per (sensor, hour). Joins to dim_sensors via
-      sensor_id and to dim_dates via date_day.
+      sensor_id and to dim_dates via date_day. Includes directional counts
+      published by the source.
+
+      Primary key: `row_uid` (surrogate built in staging because the source
+      `id` is not actually unique — see stg_pedestrian_counts.sql).
     columns:
-      - name: count_id
-        description: Surrogate primary key (passed through from source).
+      - name: row_uid
+        description: Surrogate primary key from staging.
         data_tests:
           - unique
+          - not_null
+      - name: source_row_id
+        description: Source id, preserved for traceability. NOT unique.
+        data_tests:
           - not_null
       - name: sensor_id
         description: Foreign key to dim_sensors.
@@ -65,7 +73,7 @@ models:
               max_value: 23
               inclusive: true
       - name: pedestrian_count
-        description: Pedestrian count for this sensor-hour. Zero is valid.
+        description: Total pedestrian count for this sensor-hour. Zero is valid.
         data_tests:
           - not_null
           - dbt_utils.accepted_range:

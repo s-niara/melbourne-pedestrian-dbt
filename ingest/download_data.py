@@ -2,42 +2,47 @@
 download_data.py
 ================
 
-Downloads the real City of Melbourne pedestrian datasets and writes them to
-the seeds/ folder, replacing any synthetic placeholder files.
+Downloads the City of Melbourne pedestrian datasets from TWO sources and
+writes them to the seeds/ folder, replacing any synthetic placeholder files.
+
+The CoM open data export endpoint only publishes from 2024-06 onwards.
+The historical pre-COVID and Lockdown 1 data is preserved in a Monash
+University research archive on Zenodo. This script downloads from both
+and then `merge_historical.py` combines them into a single dataset.
 
 Usage:
-    python ingest/download_data.py            # download both datasets
-    python ingest/download_data.py --sample   # truncate hourly counts to last 3 years
+    python ingest/download_data.py                    # download all sources
+    python ingest/download_data.py --skip-historical  # skip Zenodo (current data only)
+    python ingest/download_data.py --skip-current     # skip CoM API (historical only)
 
-Why this exists:
-- The dbt project ships with small synthetic CSVs so it can be cloned
-  and run instantly without an internet round-trip.
-- Running this script gives you the real ~250MB of City of Melbourne
-  hourly data so the analytics tables reflect actual pedestrian flows.
-
-Source endpoints:
-    https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/
+Sources:
+    Current (2024+):
+      https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/
         pedestrian-counting-system-monthly-counts-per-hour/exports/csv
 
-    https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/
+    Historical (2009 to April 2020):
+      https://zenodo.org/records/4656626/files/pedestrian_counts_dataset.zip
+
+    Sensor locations (current):
+      https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/
         pedestrian-counting-system-sensor-locations/exports/csv
 
-License of source data: Creative Commons Attribution 3.0 Australia.
-Attribution: City of Melbourne Open Data.
+Licenses:
+    CoM data: Creative Commons Attribution 3.0 Australia
+    Zenodo data: Same (mirror of CoM open data)
 """
 from __future__ import annotations
 
 import argparse
-import csv
 import sys
 import urllib.request
-from datetime import datetime, timedelta
+import zipfile
 from pathlib import Path
 
 SEEDS_DIR = Path(__file__).parent.parent / "seeds"
 SEEDS_DIR.mkdir(exist_ok=True, parents=True)
 
-HOURLY_URL = (
+HOURLY_URL_CURRENT = (
     "https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/"
     "pedestrian-counting-system-monthly-counts-per-hour/exports/csv?delimiter=,"
 )
@@ -45,13 +50,13 @@ SENSORS_URL = (
     "https://data.melbourne.vic.gov.au/api/v2/catalog/datasets/"
     "pedestrian-counting-system-sensor-locations/exports/csv?delimiter=,"
 )
+HISTORICAL_URL = "https://zenodo.org/records/4656626/files/pedestrian_counts_dataset.zip"
 
 
 def _download(url: str, target: Path) -> None:
-    """Stream a URL to a local file with a progress message."""
     print(f"  Downloading -> {target.name}")
     try:
-        with urllib.request.urlopen(url, timeout=60) as resp:
+        with urllib.request.urlopen(url, timeout=180) as resp:
             with target.open("wb") as f:
                 while True:
                     chunk = resp.read(64 * 1024)
@@ -64,69 +69,59 @@ def _download(url: str, target: Path) -> None:
     print(f"  Done: {target.stat().st_size / 1024 / 1024:.1f} MB")
 
 
-def _sample_recent_years(path: Path, years: int) -> None:
-    """
-    Trim the hourly counts file to the most recent N years.
-    Useful if you want a smaller dataset for faster dbt runs.
+def download_historical_archive() -> Path:
+    zip_path = SEEDS_DIR / "_zenodo_historical.zip"
+    extract_dir = SEEDS_DIR / "_zenodo_historical"
 
-    The hourly file uses Date_Time formatted as dd/mm/yyyy HH:MM:SS.
-    """
-    print(f"  Sampling: keeping last {years} years only...")
-    cutoff = datetime.now() - timedelta(days=365 * years)
-    tmp = path.with_suffix(".tmp.csv")
-    kept = 0
-    dropped = 0
-    with path.open("r", newline="") as src, tmp.open("w", newline="") as dst:
-        reader = csv.reader(src)
-        writer = csv.writer(dst)
-        header = next(reader)
-        writer.writerow(header)
-        # Locate the Date_Time column
-        dt_idx = header.index("Date_Time") if "Date_Time" in header else 1
-        for row in reader:
-            try:
-                dt = datetime.strptime(row[dt_idx], "%d/%m/%Y %H:%M:%S")
-            except (ValueError, IndexError):
-                writer.writerow(row)
-                kept += 1
-                continue
-            if dt >= cutoff:
-                writer.writerow(row)
-                kept += 1
-            else:
-                dropped += 1
-    tmp.replace(path)
-    print(f"  Kept {kept:,} rows, dropped {dropped:,} rows")
+    print("[Historical] Monash / Zenodo research archive (2009-2020)")
+    _download(HISTORICAL_URL, zip_path)
+
+    print("  Extracting...")
+    extract_dir.mkdir(exist_ok=True)
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(extract_dir)
+
+    csv_candidates = list(extract_dir.rglob("*.csv"))
+    if not csv_candidates:
+        raise FileNotFoundError(f"No CSV found in Zenodo zip at {extract_dir}")
+
+    historical_csv = max(csv_candidates, key=lambda p: p.stat().st_size)
+    target = SEEDS_DIR / "raw_pedestrian_counts_historical.csv"
+    target.write_bytes(historical_csv.read_bytes())
+    print(f"  Extracted: {target.name} ({target.stat().st_size / 1024 / 1024:.1f} MB)")
+
+    zip_path.unlink(missing_ok=True)
+    return target
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Download real Melbourne pedestrian data")
-    parser.add_argument(
-        "--sample",
-        action="store_true",
-        help="Trim hourly counts to last 3 years for faster local runs",
-    )
+    parser = argparse.ArgumentParser(description="Download Melbourne pedestrian data")
+    parser.add_argument("--skip-historical", action="store_true")
+    parser.add_argument("--skip-current", action="store_true")
     args = parser.parse_args()
 
     print("Downloading City of Melbourne pedestrian datasets...")
     print(f"Target directory: {SEEDS_DIR}")
     print()
 
-    print("[1/2] Sensor locations")
-    _download(SENSORS_URL, SEEDS_DIR / "raw_sensor_locations.csv")
-    print()
+    if not args.skip_current:
+        print("[1/3] Sensor locations (current schema)")
+        _download(SENSORS_URL, SEEDS_DIR / "raw_sensor_locations.csv")
+        print()
 
-    print("[2/2] Hourly counts (this is the big one, can take a few minutes)")
-    _download(HOURLY_URL, SEEDS_DIR / "raw_pedestrian_counts.csv")
+        print("[2/3] Hourly counts - current CoM feed (2024+)")
+        _download(HOURLY_URL_CURRENT, SEEDS_DIR / "raw_pedestrian_counts_current.csv")
+        print()
 
-    if args.sample:
-        _sample_recent_years(SEEDS_DIR / "raw_pedestrian_counts.csv", years=3)
+    if not args.skip_historical:
+        print("[3/3] Hourly counts - historical archive (2009-2020)")
+        download_historical_archive()
+        print()
 
-    print()
     print("Done. Next steps:")
-    print("  1. dbt seed       # load the CSVs into DuckDB")
-    print("  2. dbt build      # run all models + tests")
-    print("  3. dbt docs serve # browse the lineage and docs")
+    print("  1. python ingest/merge_historical.py   # combine both sources")
+    print("  2. make fresh                          # rebuild against merged data")
+    print("  3. python ingest/extract_real_findings.py")
 
 
 if __name__ == "__main__":

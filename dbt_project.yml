@@ -33,26 +33,26 @@ seeds:
     +schema: raw
     raw_sensor_locations:
       +column_types:
-        sensor_id: integer
+        location_id: integer
         sensor_description: varchar
         sensor_name: varchar
         installation_date: date
         note: varchar
+        location_type: varchar
+        status: varchar
         direction_1: varchar
         direction_2: varchar
         latitude: double
         longitude: double
         location: varchar
-        status: varchar
     raw_pedestrian_counts:
       +column_types:
-        ID: bigint
-        Date_Time: varchar
-        Year: integer
-        Month: varchar
-        Mdate: integer
-        Day: varchar
-        Time: integer
-        Sensor_ID: integer
-        Sensor_Name: varchar
-        Hourly_Counts: integer
+        id: bigint
+        location_id: integer
+        sensing_date: date
+        hourday: integer
+        direction_1: integer
+        direction_2: integer
+        pedestriancount: integer
+        sensor_name: varchar
+        location: varchar

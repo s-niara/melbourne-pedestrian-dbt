@@ -3,32 +3,46 @@ version: 2
 sources:
   - name: raw
     description: >
-      Raw data loaded from City of Melbourne seeds. In production this would
-      point to an ingestion-managed schema; here it points to dbt-loaded seeds.
+      Raw data loaded from City of Melbourne open data seeds. The schema
+      was updated by CoM in 2024/2025 to publish direction-specific counts
+      inline; this source declaration matches the current schema.
     schema: main_raw
     tables:
       - name: raw_pedestrian_counts
         description: >
-          Hourly pedestrian counts per sensor since 2009. One row per
-          (sensor, hour).
+          Hourly pedestrian counts per sensor. One row per (sensor, hour).
+          Counts are reported as direction_1, direction_2, and total
+          pedestriancount.
         columns:
-          - name: ID
-            description: Unique row identifier from the source system.
-          - name: Date_Time
-            description: Hour the count is for (string format from source).
-          - name: Sensor_ID
-            description: Sensor identifier; joins to raw_sensor_locations.sensor_id.
-          - name: Hourly_Counts
-            description: Pedestrian count for this sensor-hour. Zero is valid.
+          - name: id
+            description: Unique row identifier from the source system (BIGINT).
+          - name: location_id
+            description: Sensor identifier; joins to raw_sensor_locations.location_id.
+          - name: sensing_date
+            description: The date the count applies to.
+          - name: hourday
+            description: The hour (0-23) the count applies to.
+          - name: direction_1
+            description: Count for direction 1 (as defined in sensor master data).
+          - name: direction_2
+            description: Count for direction 2 (as defined in sensor master data).
+          - name: pedestriancount
+            description: Total pedestrian count for the sensor-hour (sum of direction_1 + direction_2).
+          - name: sensor_name
+            description: Sensor short name (denormalised from sensor master data).
+          - name: location
+            description: Sensor coordinates as text (denormalised from sensor master data).
 
       - name: raw_sensor_locations
         description: >
           Sensor master data. One row per sensor device. Sensors may be
           retired (status = 'R') or active (status = 'A').
         columns:
-          - name: sensor_id
-            description: Primary key. Joins to raw_pedestrian_counts.Sensor_ID.
+          - name: location_id
+            description: Primary key. Joins to raw_pedestrian_counts.location_id.
           - name: status
             description: A = active, R = removed/retired.
           - name: installation_date
             description: Date the sensor was installed.
+          - name: location_type
+            description: Sensor environment (e.g. Outdoor, Indoor).

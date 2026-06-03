@@ -32,12 +32,13 @@ Thumbs.db
 *.swp
 *~
 
-# Data downloads — kept *out* of git when developers run download_data.py
-# locally. The synthetic seeds that ship with the repo are committed so the
-# project is runnable without an internet round-trip.
-# Comment out these two lines if you want to commit the real CSVs.
-# seeds/raw_pedestrian_counts.csv
-# seeds/raw_sensor_locations.csv
+# Data downloads — kept out of git. The synthetic seeds that ship with the
+# repo are committed so the project is runnable without an internet round-trip.
+# Run `make download && make merge` to fetch the real data locally.
+seeds/_zenodo_historical/
+seeds/_zenodo_historical.zip
+seeds/raw_pedestrian_counts_current.csv
+seeds/raw_pedestrian_counts_historical.csv
 
 # dbt user state (machine-specific)
 .user.yml

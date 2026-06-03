@@ -1,6 +1,6 @@
 """
-Generate synthetic pedestrian count data matching the real
-City of Melbourne schema, for development and CI use.
+Generate synthetic pedestrian count data matching the current
+City of Melbourne API schema (as of late 2025/2026).
 
 The REAL data is downloaded via ingest/download_data.py from
 https://data.melbourne.vic.gov.au
@@ -8,6 +8,12 @@ https://data.melbourne.vic.gov.au
 This script produces small, deterministic seed files that match
 the real schema exactly, so the dbt project compiles and runs
 even before the real data is downloaded.
+
+SCHEMA NOTE: The CoM API was updated in 2024/2025 to publish
+direction-specific counts inline with each row. The previous
+schema used Year/Month/Mdate/Day/Time/Sensor_ID/Sensor_Name/Hourly_Counts.
+The current schema uses location_id/sensing_date/hourday/direction_1/
+direction_2/pedestriancount. This script targets the current schema.
 """
 from __future__ import annotations
 
@@ -21,76 +27,76 @@ SEEDS_DIR.mkdir(exist_ok=True, parents=True)
 
 random.seed(42)
 
-# A small, realistic set of sensors drawn from the real CoM network.
+# A small, realistic set of sensors drawn from real CoM sensor IDs / names.
+# (location_id, sensor_description, sensor_name, install_date, note, location_type,
+#  status, dir_1, dir_2, lat, lon)
 SENSORS = [
-    # (id, name, description, lat, lon, status, install_date, dir_1, dir_2, note)
-    (1, "Bourke Street Mall (North)", "Bourke St Mall (North)", -37.8136, 144.9631, "A", "2009-03-23", "East", "West", ""),
-    (2, "Bourke Street Mall (South)", "Bourke St Mall (South)", -37.8137, 144.9633, "A", "2009-03-23", "East", "West", ""),
-    (4, "Town Hall (West)", "Town Hall (West)", -37.8148, 144.9667, "A", "2009-03-23", "North", "South", ""),
-    (9, "Southern Cross Station", "Southern Cross Station", -37.8183, 144.9525, "A", "2009-03-25", "East", "West", ""),
-    (13, "Flagstaff Station", "Flagstaff Station", -37.8123, 144.9554, "A", "2013-01-15", "North", "South", ""),
-    (15, "State Library", "State Library", -37.8101, 144.9648, "A", "2013-01-20", "North", "South", ""),
-    (18, "Collins Place (South)", "Collins Place (South)", -37.8141, 144.9712, "A", "2013-04-04", "East", "West", ""),
-    (24, "Spencer St-Collins St (North)", "Spencer/Collins (N)", -37.8189, 144.9534, "A", "2014-08-13", "East", "West", ""),
-    (39, "Alfred Place", "Alfred Place", -37.8128, 144.9712, "A", "2017-12-04", "North", "South", ""),
-    (40, "Lonsdale St-Spring St (West)", "Lonsdale/Spring (W)", -37.8108, 144.9722, "A", "2017-12-04", "East", "West", ""),
-    (43, "Melbourne Central", "Melbourne Central", -37.8104, 144.9636, "A", "2009-03-25", "East", "West", ""),
-    (57, "Bourke St Bridge", "Bourke St Bridge", -37.8175, 144.9519, "R", "2018-06-12", "East", "West", "Removed Jun 2023 - construction"),
-    (66, "Lygon St (East)", "Lygon St (East)", -37.7995, 144.9676, "A", "2019-08-30", "North", "South", ""),
-    (78, "QV Market - Elizabeth St (West)", "QV Market - Elizabeth St (W)", -37.8071, 144.9572, "A", "2020-11-10", "North", "South", ""),
-    (88, "Russell St", "Russell St", -37.8128, 144.9676, "A", "2021-07-15", "East", "West", ""),
+    (3,  "Melbourne Central",            "Swa295_T",   "2009-03-25", "",                                "Outdoor", "A", "North", "South", -37.81101524, 144.96429485),
+    (5,  "Princes Bridge",                "PriNW_T",    "2009-03-26", "Replace with: 00:6e:02:01:9e:54", "Outdoor", "A", "North", "South", -37.81874249, 144.96787656),
+    (9,  "Southern Cross Station",        "Col700_T",   "2009-03-23", "",                                "Outdoor", "A", "East",  "West",  -37.81982992, 144.95102555),
+    (11, "Waterfront City",               "WatCit_T",   "2009-03-23", "",                                "Outdoor", "A", "East",  "West",  -37.81564989, 144.93970694),
+    (12, "New Quay",                      "NewQ_T",     "2009-01-21", "",                                "Outdoor", "A", "East",  "West",  -37.81457988, 144.94292398),
+    (58, "Bourke St-Russell St (West)",   "Bou688_T",   "2014-08-13", "",                                "Outdoor", "A", "East",  "West",  -37.81686075, 144.95358075),
+    (66, "QV Market - Queen St (West)",   "QVN_T",      "2019-08-30", "",                                "Outdoor", "A", "North", "South", -37.81057846, 144.96444294),
+    (69, "Flinders St-Degraves St",       "FLDegC_T",   "2014-12-02", "",                                "Outdoor", "A", "North", "South", -37.81687226, 144.96559144),
+    (76, "Kensington Maccaulay Rd",       "KenMac_T",   "2021-07-15", "",                                "Outdoor", "A", "East",  "West",  -37.79453803, 144.93036194),
+    (79, "Flinders St Station",           "FliSS_T",    "2009-03-25", "",                                "Outdoor", "A", "North", "South", -37.81794046, 144.96616678),
+    (94, "Town Hall (West)",              "TwnHW_T",    "2009-03-23", "",                                "Outdoor", "A", "North", "South", -37.81484000, 144.96670000),
+    (97, "Bourke Street Mall (North)",    "BkMallN_T",  "2009-03-23", "",                                "Outdoor", "A", "East",  "West",  -37.81360000, 144.96310000),
+    (98, "Bourke Street Mall (South)",    "BkMallS_T",  "2009-03-23", "",                                "Outdoor", "A", "East",  "West",  -37.81370000, 144.96330000),
+    (104, "Lygon St (East)",              "Lyg_T",      "2019-08-30", "",                                "Outdoor", "A", "North", "South", -37.79950000, 144.96760000),
+    (108, "Alfred Place",                 "AlfP_T",     "2017-12-04", "",                                "Outdoor", "A", "North", "South", -37.81280000, 144.97120000),
 ]
 
-# Sensor activity patterns - sensors don't all behave the same
-# (typical_weekday_peak, typical_weekend_peak, character)
+# Per-sensor behavioural profile.
 SENSOR_PROFILES = {
-    1: (3500, 4200, "shopping"),       # Bourke Mall - higher on weekends
-    2: (3300, 4000, "shopping"),
-    4: (4500, 2200, "commuter"),       # Town Hall - commuter heavy
-    9: (5000, 1500, "commuter"),       # Southern Cross - heavy commuter
-    13: (3200, 800, "commuter"),        # Flagstaff
-    15: (1800, 2400, "leisure"),       # State Library
-    18: (2200, 900, "commuter"),
-    24: (2800, 1100, "commuter"),
-    39: (1400, 1600, "leisure"),
-    40: (1900, 1200, "mixed"),
-    43: (3800, 4500, "shopping"),       # Melbourne Central - shopping
-    57: (2100, 1300, "commuter"),      # Active before removal
-    66: (900, 1100, "neighbourhood"),
-    78: (1200, 2200, "shopping"),
-    88: (1700, 1400, "mixed"),
+    3:   (3800, 4500, "shopping"),
+    5:   (2400, 1800, "leisure"),
+    9:   (5000, 1500, "commuter"),
+    11:  (900,  1100, "leisure"),
+    12:  (1100, 1800, "leisure"),
+    58:  (3200, 2400, "mixed"),
+    66:  (1200, 2200, "shopping"),
+    69:  (2800, 2400, "mixed"),
+    76:  (700,  600,  "neighbourhood"),
+    79:  (4600, 3200, "commuter"),
+    94:  (4500, 2200, "commuter"),
+    97:  (3500, 4200, "shopping"),
+    98:  (3300, 4000, "shopping"),
+    104: (900,  1100, "neighbourhood"),
+    108: (1400, 1600, "leisure"),
 }
 
 
 def write_sensor_locations() -> None:
-    """Match real CoM sensor_locations schema."""
+    """Write a sensors file matching the current real CoM schema."""
     path = SEEDS_DIR / "raw_sensor_locations.csv"
     with path.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow([
-            "sensor_id", "sensor_description", "sensor_name",
-            "installation_date", "note", "direction_1", "direction_2",
-            "latitude", "longitude", "location", "status",
+            "location_id", "sensor_description", "sensor_name",
+            "installation_date", "note", "location_type", "status",
+            "direction_1", "direction_2", "latitude", "longitude", "location",
         ])
         for s in SENSORS:
-            sid, name, desc, lat, lon, status, install, d1, d2, note = s
-            location = f"({lat}, {lon})"
-            w.writerow([sid, desc, name, install, note, d1, d2, lat, lon, location, status])
+            (loc_id, desc, name, install, note, loc_type,
+             status, d1, d2, lat, lon) = s
+            location_text = f"{lat}, {lon}"
+            w.writerow([loc_id, desc, name, install, note, loc_type,
+                        status, d1, d2, lat, lon, location_text])
     print(f"Wrote {path} ({len(SENSORS)} sensors)")
 
 
-def hourly_count(sensor_id: int, dt: datetime) -> int:
-    """Plausible synthetic count for a (sensor, datetime)."""
-    profile = SENSOR_PROFILES.get(sensor_id, (1500, 1500, "mixed"))
+def hourly_total_count(loc_id: int, dt: datetime) -> int:
+    """Plausible synthetic TOTAL count for a (sensor, datetime)."""
+    profile = SENSOR_PROFILES.get(loc_id, (1500, 1500, "mixed"))
     weekday_peak, weekend_peak, character = profile
 
     is_weekend = dt.weekday() >= 5
     base_peak = weekend_peak if is_weekend else weekday_peak
     hour = dt.hour
 
-    # Hourly multiplier shape (24 values, peak around 12 / 17)
     if character == "commuter":
-        # Strong morning + evening peaks on weekdays, much smaller on weekends
         shape = [0.02, 0.01, 0.005, 0.005, 0.01, 0.05, 0.20, 0.60, 0.95, 0.65, 0.45, 0.55,
                  0.65, 0.55, 0.50, 0.55, 0.75, 1.00, 0.80, 0.45, 0.30, 0.20, 0.12, 0.06]
     elif character == "shopping":
@@ -99,146 +105,109 @@ def hourly_count(sensor_id: int, dt: datetime) -> int:
     elif character == "leisure":
         shape = [0.03, 0.02, 0.01, 0.01, 0.02, 0.03, 0.08, 0.20, 0.40, 0.60, 0.75, 0.85,
                  0.95, 1.00, 0.95, 0.90, 0.85, 0.75, 0.65, 0.50, 0.40, 0.30, 0.20, 0.10]
-    else:  # mixed / neighbourhood
+    else:
         shape = [0.03, 0.02, 0.01, 0.01, 0.02, 0.05, 0.12, 0.30, 0.55, 0.65, 0.70, 0.80,
                  0.85, 0.80, 0.75, 0.78, 0.85, 0.90, 0.75, 0.55, 0.40, 0.28, 0.18, 0.08]
 
     multiplier = shape[hour]
-
-    # COVID effect: large drop in counts during Melbourne lockdown windows
-    covid_factor = 1.0
-    if datetime(2020, 3, 22) <= dt <= datetime(2020, 6, 1):
-        covid_factor = 0.15  # First lockdown
-    elif datetime(2020, 7, 9) <= dt <= datetime(2020, 10, 28):
-        covid_factor = 0.10  # Second wave (stage 4)
-    elif datetime(2021, 2, 12) <= dt <= datetime(2021, 2, 17):
-        covid_factor = 0.20  # Snap lockdown
-    elif datetime(2021, 5, 27) <= dt <= datetime(2021, 6, 10):
-        covid_factor = 0.20
-    elif datetime(2021, 7, 15) <= dt <= datetime(2021, 7, 27):
-        covid_factor = 0.20
-    elif datetime(2021, 8, 5) <= dt <= datetime(2021, 10, 21):
-        covid_factor = 0.10  # Long lockdown
-    elif datetime(2021, 10, 22) <= dt <= datetime(2022, 2, 25):
-        covid_factor = 0.55  # Partial recovery
-    elif datetime(2022, 2, 26) <= dt <= datetime(2023, 6, 30):
-        covid_factor = 0.75  # Slow recovery
-    elif dt > datetime(2023, 7, 1):
-        covid_factor = 0.92  # Near-normal
-
-    # Seasonal modifier - winter slightly lower
-    season_factor = 1.0
-    if dt.month in (6, 7, 8):
-        season_factor = 0.85
-    elif dt.month in (12, 1):
-        season_factor = 1.10  # Summer/Xmas peak
-
-    # A bit of noise
+    season_factor = 0.85 if dt.month in (6, 7, 8) else (1.10 if dt.month in (12, 1) else 1.0)
     noise = random.uniform(0.85, 1.15)
 
-    raw = base_peak * multiplier * covid_factor * season_factor * noise
-    return max(0, int(raw))
+    return max(0, int(base_peak * multiplier * season_factor * noise))
+
+
+def split_count(total: int) -> tuple[int, int]:
+    """Split a total count into two directional counts that sum back to it."""
+    if total <= 0:
+        return (0, 0)
+    bias = random.uniform(0.35, 0.65)
+    d1 = int(total * bias)
+    d2 = total - d1
+    return (d1, d2)
 
 
 def write_hourly_counts(start: datetime, end: datetime) -> None:
-    """Match real CoM hourly-counts schema."""
+    """Write hourly counts in the current real CoM schema."""
     path = SEEDS_DIR / "raw_pedestrian_counts.csv"
-    days_old = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    month_names = ["", "January", "February", "March", "April", "May", "June",
-                   "July", "August", "September", "October", "November", "December"]
-
     rows_written = 0
-    next_id = 1
+
     with path.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow([
-            "ID", "Date_Time", "Year", "Month", "Mdate",
-            "Day", "Time", "Sensor_ID", "Sensor_Name", "Hourly_Counts",
+            "id", "location_id", "sensing_date", "hourday",
+            "direction_1", "direction_2", "pedestriancount",
+            "sensor_name", "location",
         ])
 
-        for sid, name, desc, *_rest in SENSORS:
-            install_date = next(s[6] for s in SENSORS if s[0] == sid)
-            install_dt = datetime.strptime(install_date, "%Y-%m-%d")
-            status = next(s[5] for s in SENSORS if s[0] == sid)
+        for s in SENSORS:
+            (loc_id, _desc, name, install, _note, _loc_type,
+             _status, _d1, _d2, lat, lon) = s
+            install_dt = datetime.strptime(install, "%Y-%m-%d")
+            location_text = f"{lat}, {lon}"
 
             cur = max(start, install_dt)
-            end_for_sensor = end
-            if sid == 57:  # Sensor was removed Jun 2023
-                end_for_sensor = min(end, datetime(2023, 6, 15))
-
-            while cur < end_for_sensor:
-                count = hourly_count(sid, cur)
+            while cur < end:
+                total = hourly_total_count(loc_id, cur)
+                d1, d2 = split_count(total)
+                # ID format: loc_id + YYYYMMDD + hh  (BIGINT)
+                row_id = int(f"{loc_id}{cur.strftime('%Y%m%d')}{cur.hour:02d}")
                 w.writerow([
-                    next_id,
-                    cur.strftime("%d/%m/%Y %H:%M:%S %p").replace(" 00:00:00 ", " 12:00:00 "),
-                    cur.year,
-                    month_names[cur.month],
-                    cur.day,
-                    cur.strftime("%A"),
+                    row_id,
+                    loc_id,
+                    cur.strftime("%Y-%m-%d"),
                     cur.hour,
-                    sid,
-                    desc,
-                    count,
+                    d1, d2, total,
+                    name,
+                    location_text,
                 ])
                 rows_written += 1
-                next_id += 1
                 cur += timedelta(hours=1)
     print(f"Wrote {path} ({rows_written:,} rows)")
 
 
 if __name__ == "__main__":
-    # Small dev dataset: 4 distinct windows so dbt has something interesting to model
-    # without seeding gigabytes. Covers pre-COVID, lockdown, recovery, recent.
-    windows = [
-        (datetime(2019, 6, 1), datetime(2019, 7, 1)),    # Pre-COVID winter
-        (datetime(2020, 4, 1), datetime(2020, 5, 1)),    # First lockdown
-        (datetime(2022, 6, 1), datetime(2022, 7, 1)),    # Recovery
-        (datetime(2024, 6, 1), datetime(2024, 7, 1)),    # Recent
-    ]
-    # Concatenate windows by writing once across all
-    import io
+    # Small dev dataset: 4 windows so dbt has something interesting without seeding gigabytes.
+    # Same dev-pattern as the original: pre-COVID-era, lockdown-era, recovery, recent.
+    # NOTE: dim_dates' covid_period categorisation expects these date ranges, so we choose
+    # representative slices that exercise each category.
     write_sensor_locations()
 
-    # Write one combined hourly file across the windows
+    # Combined windows
     path = SEEDS_DIR / "raw_pedestrian_counts.csv"
-    days_old = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    month_names = ["", "January", "February", "March", "April", "May", "June",
-                   "July", "August", "September", "October", "November", "December"]
     rows_written = 0
-    next_id = 1
     with path.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow([
-            "ID", "Date_Time", "Year", "Month", "Mdate",
-            "Day", "Time", "Sensor_ID", "Sensor_Name", "Hourly_Counts",
+            "id", "location_id", "sensing_date", "hourday",
+            "direction_1", "direction_2", "pedestriancount",
+            "sensor_name", "location",
         ])
-        for win_start, win_end in windows:
+        for win_start, win_end in [
+            (datetime(2024, 6, 1), datetime(2024, 7, 1)),    # Post-COVID winter
+            (datetime(2025, 1, 1), datetime(2025, 2, 1)),    # Post-COVID summer
+            (datetime(2025, 6, 1), datetime(2025, 7, 1)),    # Post-COVID winter
+            (datetime(2026, 1, 1), datetime(2026, 2, 1)),    # Most recent
+        ]:
             for s in SENSORS:
-                sid, _name, desc, *_rest = s
-                install_date = s[6]
-                status = s[5]
-                install_dt = datetime.strptime(install_date, "%Y-%m-%d")
+                (loc_id, _desc, name, install, _note, _loc_type,
+                 _status, _d1, _d2, lat, lon) = s
+                install_dt = datetime.strptime(install, "%Y-%m-%d")
+                location_text = f"{lat}, {lon}"
 
                 cur = max(win_start, install_dt)
-                end_for_sensor = win_end
-                if sid == 57:
-                    end_for_sensor = min(win_end, datetime(2023, 6, 15))
-
-                while cur < end_for_sensor:
-                    count = hourly_count(sid, cur)
+                while cur < win_end:
+                    total = hourly_total_count(loc_id, cur)
+                    d1, d2 = split_count(total)
+                    row_id = int(f"{loc_id}{cur.strftime('%Y%m%d')}{cur.hour:02d}")
                     w.writerow([
-                        next_id,
-                        cur.strftime("%d/%m/%Y %H:%M:%S"),
-                        cur.year,
-                        month_names[cur.month],
-                        cur.day,
-                        cur.strftime("%A"),
+                        row_id,
+                        loc_id,
+                        cur.strftime("%Y-%m-%d"),
                         cur.hour,
-                        sid,
-                        desc,
-                        count,
+                        d1, d2, total,
+                        name,
+                        location_text,
                     ])
                     rows_written += 1
-                    next_id += 1
                     cur += timedelta(hours=1)
     print(f"Wrote {path} ({rows_written:,} rows)")

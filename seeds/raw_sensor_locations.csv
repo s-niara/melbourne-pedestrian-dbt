@@ -1,16 +1,16 @@
-sensor_id,sensor_description,sensor_name,installation_date,note,direction_1,direction_2,latitude,longitude,location,status
-1,Bourke St Mall (North),Bourke Street Mall (North),2009-03-23,,East,West,-37.8136,144.9631,"(-37.8136, 144.9631)",A
-2,Bourke St Mall (South),Bourke Street Mall (South),2009-03-23,,East,West,-37.8137,144.9633,"(-37.8137, 144.9633)",A
-4,Town Hall (West),Town Hall (West),2009-03-23,,North,South,-37.8148,144.9667,"(-37.8148, 144.9667)",A
-9,Southern Cross Station,Southern Cross Station,2009-03-25,,East,West,-37.8183,144.9525,"(-37.8183, 144.9525)",A
-13,Flagstaff Station,Flagstaff Station,2013-01-15,,North,South,-37.8123,144.9554,"(-37.8123, 144.9554)",A
-15,State Library,State Library,2013-01-20,,North,South,-37.8101,144.9648,"(-37.8101, 144.9648)",A
-18,Collins Place (South),Collins Place (South),2013-04-04,,East,West,-37.8141,144.9712,"(-37.8141, 144.9712)",A
-24,Spencer/Collins (N),Spencer St-Collins St (North),2014-08-13,,East,West,-37.8189,144.9534,"(-37.8189, 144.9534)",A
-39,Alfred Place,Alfred Place,2017-12-04,,North,South,-37.8128,144.9712,"(-37.8128, 144.9712)",A
-40,Lonsdale/Spring (W),Lonsdale St-Spring St (West),2017-12-04,,East,West,-37.8108,144.9722,"(-37.8108, 144.9722)",A
-43,Melbourne Central,Melbourne Central,2009-03-25,,East,West,-37.8104,144.9636,"(-37.8104, 144.9636)",A
-57,Bourke St Bridge,Bourke St Bridge,2018-06-12,Removed Jun 2023 - construction,East,West,-37.8175,144.9519,"(-37.8175, 144.9519)",R
-66,Lygon St (East),Lygon St (East),2019-08-30,,North,South,-37.7995,144.9676,"(-37.7995, 144.9676)",A
-78,QV Market - Elizabeth St (W),QV Market - Elizabeth St (West),2020-11-10,,North,South,-37.8071,144.9572,"(-37.8071, 144.9572)",A
-88,Russell St,Russell St,2021-07-15,,East,West,-37.8128,144.9676,"(-37.8128, 144.9676)",A
+location_id,sensor_description,sensor_name,installation_date,note,location_type,status,direction_1,direction_2,latitude,longitude,location
+3,Melbourne Central,Swa295_T,2009-03-25,,Outdoor,A,North,South,-37.81101524,144.96429485,"-37.81101524, 144.96429485"
+5,Princes Bridge,PriNW_T,2009-03-26,Replace with: 00:6e:02:01:9e:54,Outdoor,A,North,South,-37.81874249,144.96787656,"-37.81874249, 144.96787656"
+9,Southern Cross Station,Col700_T,2009-03-23,,Outdoor,A,East,West,-37.81982992,144.95102555,"-37.81982992, 144.95102555"
+11,Waterfront City,WatCit_T,2009-03-23,,Outdoor,A,East,West,-37.81564989,144.93970694,"-37.81564989, 144.93970694"
+12,New Quay,NewQ_T,2009-01-21,,Outdoor,A,East,West,-37.81457988,144.94292398,"-37.81457988, 144.94292398"
+58,Bourke St-Russell St (West),Bou688_T,2014-08-13,,Outdoor,A,East,West,-37.81686075,144.95358075,"-37.81686075, 144.95358075"
+66,QV Market - Queen St (West),QVN_T,2019-08-30,,Outdoor,A,North,South,-37.81057846,144.96444294,"-37.81057846, 144.96444294"
+69,Flinders St-Degraves St,FLDegC_T,2014-12-02,,Outdoor,A,North,South,-37.81687226,144.96559144,"-37.81687226, 144.96559144"
+76,Kensington Maccaulay Rd,KenMac_T,2021-07-15,,Outdoor,A,East,West,-37.79453803,144.93036194,"-37.79453803, 144.93036194"
+79,Flinders St Station,FliSS_T,2009-03-25,,Outdoor,A,North,South,-37.81794046,144.96616678,"-37.81794046, 144.96616678"
+94,Town Hall (West),TwnHW_T,2009-03-23,,Outdoor,A,North,South,-37.81484,144.9667,"-37.81484, 144.9667"
+97,Bourke Street Mall (North),BkMallN_T,2009-03-23,,Outdoor,A,East,West,-37.8136,144.9631,"-37.8136, 144.9631"
+98,Bourke Street Mall (South),BkMallS_T,2009-03-23,,Outdoor,A,East,West,-37.8137,144.9633,"-37.8137, 144.9633"
+104,Lygon St (East),Lyg_T,2019-08-30,,Outdoor,A,North,South,-37.7995,144.9676,"-37.7995, 144.9676"
+108,Alfred Place,AlfP_T,2017-12-04,,Outdoor,A,North,South,-37.8128,144.9712,"-37.8128, 144.9712"

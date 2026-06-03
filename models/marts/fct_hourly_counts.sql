@@ -7,16 +7,23 @@
 -- Grain: hourly observation per sensor.
 -- Foreign keys: sensor_id -> dim_sensors.sensor_id
 --               date_day  -> dim_dates.date_day
+--
+-- Primary key: row_uid (a proper surrogate built in staging because the
+-- source-supplied `id` is not unique — see stg_pedestrian_counts.sql for
+-- the explanation).
 
 with counts as (
     select * from {{ ref('stg_pedestrian_counts') }}
 )
 
 select
-    count_id,
+    row_uid,
+    source_row_id,
     counted_at,
-    cast(counted_at as date)                                 as date_day,
+    date_day,
     count_hour_of_day                                        as hour_of_day,
     sensor_id,
-    pedestrian_count
+    pedestrian_count,
+    direction_1_count,
+    direction_2_count
 from counts
